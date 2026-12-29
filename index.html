@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="I-Manage">
+<link rel="apple-touch-icon" href="icon.png">
+<title>I-Manage</title>
+<meta name="claude:search" content="I-Manage is a clickable prototype of a gated community management app. Switch between resident, security guard and admin views to approve visitors, pay sample dues, raise complaints, book amenities and home services, manage parking, buy and sell in a local marketplace and post notices.">
+<style>
+:root{--bg:#f2f4f3;--card:#fff;--ink:#17231f;--mut:#63726c;--line:#dde4e1;--pri:#0f6b57;--on:#fff;--soft:#e3f1ec;--warn:#a85b00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#19211e;--ink:#e8efec;--mut:#98a8a1;--line:#2b3632;--pri:#4cc2a5;--on:#062119;--soft:#1d3029;--warn:#f0a94e;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+.app{max-width:460px;margin:auto;min-height:100vh;padding:0 14px 88px}
+header{padding:16px 0 10px}h1{margin:0;font-size:22px;color:var(--pri)}h2{font-size:16px;margin:18px 0 8px}
+.mut{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:9px 12px}
+button{cursor:pointer}button.p{background:var(--pri);color:var(--on);border-color:var(--pri);font-weight:600}
+input,select{width:100%;margin-bottom:8px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.roles{display:flex;gap:6px;margin-top:10px}.roles button{flex:1}.on{background:var(--soft);border-color:var(--pri);color:var(--pri);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid button{padding:14px 4px;font-size:13px}.grid span{display:block;font-size:24px}.g4{grid-template-columns:repeat(4,1fr)}.g4 button{font-size:12px;padding:10px 2px;line-height:1.25}label{display:block}
+.tag{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--pri)}.tag.w{color:var(--warn)}.tag.b{color:var(--bad)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px}
+nav button{flex:1;max-width:140px;border:0}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-size:13px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>I-Manage</h1><div class="mut">Amrapali Leisure Valley · Prototype with sample data</div><div class="roles" id="roles"></div></header>
+<main id="main"></main>
+</div>
+<nav id="nav"></nav><div id="toast" role="status"></div>
+<script>/* QR code generator by Kazuhiko Arase, MIT licence */
+(function(){const M={},C={};function req(n){n=n.replace('./','');if(!C[n]){const m={exports:{}};C[n]=m;M[n](m,m.exports,req)}return C[n].exports}
+M['QR8bitByte']=function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M['QRBitBuffer']=function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M['QRErrorCorrectLevel']=function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M['QRMaskPattern']=function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M['QRMath']=function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M['QRMode']=function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M['QRPolynomial']=function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M['QRRSBlock']=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M['QRUtil']=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M['index']=function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+window.QRCode=function(el,o){const Q=req('index'),q=new Q(-1,req('QRErrorCorrectLevel').M);q.addData(o.text);q.make();const n=q.getModuleCount();let d='';
+for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.modules[r][c])d+='M'+c+' '+r+'h1v1h-1z';
+el.innerHTML='<svg width="'+o.width+'" height="'+o.height+'" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path fill="#000" d="'+d+'"/></svg>'}})();</script>
+<script>
+const KEY='imanage-v1';
+const seed={role:'resident',view:'home',
+visitors:[{id:1,name:'Ravi Kumar',type:'Delivery',flat:'A-302',status:'Waiting'},{id:2,name:'Sunita (house help)',type:'Daily help',flat:'A-302',status:'Inside'}],
+bills:[{id:1,flat:'A-302',title:'Maintenance – January',amt:3500,paid:false},{id:2,flat:'B-104',title:'Maintenance – January',amt:3500,paid:true}],
+tickets:[{id:1,flat:'A-302',cat:'Plumbing',text:'Kitchen sink is leaking',status:'Open'}],
+bookings:[],
+notices:[{id:1,title:'Water tank cleaning',body:'Supply off on Tuesday, 10 am to 1 pm.'}],
+requests:[],
+rate:10,
+upi:{imanage:'',society:''},
+providers:[['Plumber'],['Electrician'],['Driver'],['Maid'],['Presswale'],['Pathology']].map(([s],i)=>({id:i+1,service:s,name:'Sample '+s+(s==='Pathology'?' lab':' 1')})),
+vehicles:[{id:1,flat:'A-302',no:'DL01AB1234',kind:'Car',slot:'P-14'}],
+vparks:[],
+items:[{id:1,flat:'B-104',title:'Study table',price:1800,desc:'Good condition',sold:false,buyers:[]}]};
+let S=JSON.parse(JSON.stringify(seed));
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S={...S,...s}}catch(e){}
+if(window.claude?.hot?.data?.role)S={...S,...window.claude.hot.data};
+window.claude?.hot?.snapshot?.(()=>S);
+const ME='A-302',$=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nid=()=>Date.now()+Math.floor(Math.random()*1000);
+const tag=s=>`<span class="tag ${/Waiting|Open|[Dd]ue|Requested|Verifying/.test(s)?'w':/Denied/.test(s)?'b':''}">${s}</span>`;
+const card=h=>`<div class="card">${h}</div>`;
+const none=t=>card(`<div class="mut">${t}</div>`);
+const btn=(label,act,id,p)=>`<button class="${p?'p':''}" data-a="${act}" data-id="${id??''}">${label}</button>`;
+const inp=(id,ph,type='text')=>`<input id="${id}" type="${type}" placeholder="${ph}" aria-label="${ph}">`;
+const sel=(id,o)=>`<select id="${id}" aria-label="${id}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+const vis=(v,actions='')=>card(`<div class="row"><b>${esc(v.name)}</b>${tag(v.status)}</div><div class="mut">${v.type} · Flat ${esc(v.flat)}${v.code&&S.role==='resident'?' · Entry code <b>'+v.code+'</b>':''}</div>${actions?`<div class="row" style="justify-content:flex-start;margin-top:8px">${actions}</div>`:''}`);
+const approve=v=>v.status==='Waiting'?btn('Approve','allow',v.id,1)+btn('Deny','deny',v.id):'';
+
+/* To add a new service: add one entry here (and its screen in VIEWS). */
+const SERVICES=[
+{id:'visitors',icon:'🚪',name:'Visitors'},{id:'dues',icon:'💳',name:'Dues'},{id:'help',icon:'🛠️',name:'Complaints'},
+{id:'amenity',icon:'🏸',name:'Amenities'},{id:'notices',icon:'📢',name:'Notices'},
+{id:'home_services',icon:'🧰',name:'Home services'},{id:'parking',icon:'🅿️',name:'Parking'},{id:'market',icon:'🛒',name:'Marketplace'},{id:'more',icon:'➕',name:'More soon'}];
+
+const HOME=[['Plumber','🚰'],['Electrician','💡'],['Driver','🚗'],['Maid','🧹'],['Presswale','👕'],['Pathology','🧪']];
+const reqCard=(r,actions)=>card(`<div class="row"><b>${r.service}</b>${tag(r.status)}</div><div class="mut">${r.provider?esc(r.provider)+' · ':''}${esc(r.date)} · ${r.slot} · Flat ${esc(r.flat)}${r.amt?' · <b>'+rs(r.amt)+'</b>':''}</div>${r.note?esc(r.note):''}${actions?`<div class="row" style="justify-content:flex-start;margin-top:8px">${actions}</div>`:''}`);
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const open_=r=>r.status==='Requested'||r.status==='Confirmed';
+const veh=(v,a='')=>card(`<div class="row"><b>${esc(v.no)}</b><span class="tag">${v.slot||'No slot'}</span></div><div class="mut">${v.kind} · Flat ${esc(v.flat)}</div>${a}`);
+
+const VIEWS={
+resident:{
+home:()=>{const w=S.visitors.filter(v=>v.flat===ME&&v.status==='Waiting');
+return `<div class="mut">Flat ${ME}</div>${w.length?'<h2>At the gate now</h2>'+w.map(v=>vis(v,approve(v))).join(''):''}<h2>Services</h2><div class="grid">${SERVICES.map(s=>`<button data-a="go" data-id="${s.id}"><span>${s.icon}</span>${s.name}</button>`).join('')}</div><h2>Latest notice</h2>${VIEWS.resident.noticeList().slice(0,1)}`},
+visitors:()=>`<h2>Pre-approve a visitor</h2>${card(inp('vn','Visitor name')+sel('vt',['Guest','Delivery','Cab','Daily help'])+btn('Create entry code','invite','',1))}<h2>My visitors</h2>${S.visitors.filter(v=>v.flat===ME).map(v=>vis(v,approve(v))).join('')||none('No visitors yet.')}`,
+dues:()=>`<h2>My dues</h2>${S.bills.filter(b=>b.flat===ME).map(b=>card(`<div class="row"><b>${esc(b.title)}</b>${tag(b.paid?'Paid':b.utr?'Verifying':'Due')}</div><div class="row"><span>₹${b.amt.toLocaleString('en-IN')}</span>${b.paid||b.utr?'':btn('Pay by UPI','upipay','bills:'+b.id,1)}</div>`)).join('')||none('Nothing due.')}<div class="mut">Maintenance goes to the society’s UPI ID. No commission.</div>`,
+help:()=>`<h2>Raise a complaint</h2>${card(sel('tc',['Plumbing','Electrical','Lift','Security','Housekeeping','Other'])+inp('tt','Describe the problem')+btn('Submit','ticket','',1))}<h2>My complaints</h2>${S.tickets.filter(t=>t.flat===ME).map(t=>card(`<div class="row"><b>${t.cat}</b>${tag(t.status)}</div>${esc(t.text)}`)).join('')||none('No complaints.')}`,
+amenity:()=>`<h2>Book an amenity</h2>${card(sel('an',['Clubhouse','Badminton court','Guest room','Party lawn'])+inp('ad','Date','date')+sel('as',['Morning','Afternoon','Evening'])+btn('Book','book','',1))}<h2>Bookings</h2>${S.bookings.map(b=>card(`<div class="row"><b>${b.name}</b>${btn('Cancel','cancel',b.id)}</div><div class="mut">${esc(b.date)} · ${b.slot} · Flat ${b.flat}</div>`)).join('')||none('No bookings yet.')}`,
+noticeList:()=>S.notices.map(n=>card(`<b>${esc(n.title)}</b><div>${esc(n.body)}</div>`)),
+notices:()=>`<h2>Notices</h2>${VIEWS.resident.noticeList().join('')||none('No notices.')}`,
+pay:()=>{const d=due_();if(!d)return none('Nothing to pay.')+btn('Back','go','home');
+return `<h2>Pay by UPI</h2>${card(`<div>${esc(d.label)}</div><h2>${rs(d.amt)}</h2>`+(d.pa?`<div id="qr" style="background:#fff;padding:12px;width:204px;margin:0 auto 8px"></div><div class="mut">Scan with any UPI app, or pay to</div><div class="row"><b>${esc(d.pa)}</b>${btn('Copy','copy',d.pa)}</div><p><a href="${d.link}" style="color:var(--pri)">Open UPI app (on phone)</a></p>`:'<p class="mut">The receiving UPI ID is not set yet. To try the demo, enter any 12 digits below. Do not send money.</p>'))}${card(inp('utr','12-digit UPI reference (UTR)')+btn('I have paid','utrsend','',1)+'<div class="mut">Shows as Verifying until the receiver confirms the money arrived.</div>')}${btn('Back','go',S.paying.k==='bills'?'dues':'home_services')}`},
+home_services:()=>`<h2>Book a home service</h2><div class="grid">${HOME.map(([n,i])=>`<button class="${S.svc===n?'on':''}" data-a="svc" data-id="${n}"><span>${i}</span>${n}</button>`).join('')}</div>${S.svc?'<h2>'+S.svc+'</h2>'+card(!S.providers.some(p=>p.service===S.svc)?'<div class="mut">No approved provider yet. Ask your society admin.</div>':`<select id="rp" aria-label="Provider">${S.providers.filter(p=>p.service===S.svc).map(p=>`<option>${esc(p.name)}</option>`).join('')}</select>`+inp('rd','Preferred date','date')+sel('rs',['Morning','Afternoon','Evening'])+inp('rn',S.svc==='Pathology'?'Test name (optional)':'Details (optional)')+btn('Send request','request','',1)):'<p class="mut">Choose a service above.</p>'}<h2>My requests</h2>${S.requests.filter(r=>r.flat===ME).map(r=>reqCard(r,open_(r)?btn('Cancel request','rcancel',r.id):r.status==='Payment due'?btn('Pay '+rs(r.amt)+' by UPI','upipay','requests:'+r.id,1):'')).join('')||none('No requests yet.')}`,
+parking:()=>`<h2>My vehicles</h2>${S.vehicles.filter(v=>v.flat===ME).map(v=>veh(v)).join('')||none('No vehicles.')}${card(inp('pn','Vehicle number')+sel('pk',['Car','Two-wheeler'])+btn('Register vehicle','vehicle','',1))}<h2>Visitor parking</h2>${card(inp('pv','Visitor vehicle number')+inp('pd','Date','date')+btn('Reserve a spot','vpark','',1)+'<div class="mut">5 visitor spots per day</div>')}${S.vparks.filter(v=>v.flat===ME).map(v=>card(`<div class="row"><b>${esc(v.no)}</b>${btn('Cancel','vcancel',v.id)}</div><div class="mut">Spot ${v.slot} · ${esc(v.date)}</div>`)).join('')}`,
+market:()=>`<h2>Sell something</h2>${card(inp('mt','Item name')+inp('mp','Price in ₹','number')+inp('md','Short description')+btn('List item','list','',1))}<h2>For sale</h2>${S.items.map(x=>{const mine=x.flat===ME;return card(`<div class="row"><b>${esc(x.title)}</b><b>₹${x.price.toLocaleString('en-IN')}</b></div><div>${esc(x.desc)}</div><div class="row" style="margin-top:8px"><span class="mut">Flat ${x.flat}${mine&&x.buyers.length?' · Interested: '+x.buyers.join(', '):''}</span>${x.sold?tag('Sold'):mine?btn('Mark sold','sold',x.id):x.buyers.includes(ME)?tag('Interest sent'):btn("I'm interested",'want',x.id,1)}</div>`)}).join('')||none('Nothing listed.')}`,
+more:()=>`<h2>Coming soon</h2>${['Staff attendance','SOS alerts'].map(x=>card(`<div class="row"><b>${x}</b><span class="tag">Planned</span></div>`)).join('')}`},
+guard:{
+home:()=>`<h2>New visitor at gate</h2>${card(inp('gn','Visitor name')+inp('gf','Flat number, e.g. A-302')+sel('gt',['Guest','Delivery','Cab','Daily help'])+btn('Ask resident','ask','',1))}<h2>Verify entry code</h2>${card(inp('gc','6-digit code')+btn('Check in','code','',1))}<h2>Check a vehicle</h2>${card(inp('gv','Vehicle number')+btn('Search','lookup','',1))}<h2>Visitor parking</h2>${S.vparks.map(v=>card(`<b>${esc(v.no)}</b><div class="mut">Spot ${v.slot} · ${esc(v.date)} · Flat ${v.flat}</div>`)).join('')||none('No reservations.')}<h2>Gate log</h2>${S.visitors.map(v=>vis(v,v.status==='Approved'?btn('Check in','in',v.id,1):v.status==='Inside'?btn('Check out','out',v.id):'')).join('')}`},
+admin:{
+home:()=>{const due=S.bills.filter(b=>!b.paid).reduce((a,b)=>a+b.amt,0);
+return `<h2>Overview</h2>${card(`Pending dues <b>₹${due.toLocaleString('en-IN')}</b><br>Open complaints <b>${S.tickets.filter(t=>t.status==='Open').length}</b><br>Visitors inside <b>${S.visitors.filter(v=>v.status==='Inside').length}</b>`)}<h2>Society UPI ID</h2>${card(`<input id="su" placeholder="UPI ID for maintenance" aria-label="Society UPI ID" value="${esc(S.upi.society)}">`+btn('Save','saveupi','society',1))}<h2>Dues to verify</h2>${S.bills.filter(b=>b.utr&&!b.paid).map(b=>card(`<b>Flat ${esc(b.flat)} · ${rs(b.amt)}</b><div class="mut">UTR ${b.utr}</div><div class="row" style="justify-content:flex-start">${btn('Money received','vok','bills:'+b.id,1)}${btn('Not received','vno','bills:'+b.id)}</div>`)).join('')||none('Nothing to verify.')}<h2>Service requests</h2>${S.requests.map(r=>reqCard(r,r.status==='Requested'?btn('Confirm','confirm',r.id,1):r.status==='Confirmed'?inp('amt'+r.id,'Bill amount in ₹','number')+btn('Work done, send bill','done',r.id,1):'')).join('')||none('No requests.')}<h2>Approved providers</h2>${S.providers.map(p=>card(`<div class="row"><span><b>${esc(p.name)}</b> · ${p.service}${p.upi?' · '+esc(p.upi):''}</span>${btn('Remove','prem',p.id)}</div>`)).join('')}${card(inp('an2','Provider name')+sel('as2',HOME.map(x=>x[0]))+inp('au','Provider UPI ID (optional)')+btn('Approve provider','padd','',1))}<h2>Vehicles and slots</h2>${S.vehicles.map(v=>veh(v,v.slot?'':btn('Assign slot','slot',v.id,1))).join('')}<h2>Marketplace listings</h2>${S.items.map(x=>card(`<div class="row"><span><b>${esc(x.title)}</b> · Flat ${x.flat}</span>${btn('Remove','remove',x.id)}</div>`)).join('')||none('No listings.')}<h2>Post a notice</h2>${card(inp('nt','Title')+inp('nb','Message')+btn('Post','notice','',1))}<h2>Raise a bill</h2>${card(inp('bf','Flat number')+inp('bt','Bill title')+inp('ba','Amount in ₹','number')+btn('Raise bill','bill','',1))}<h2>Complaints</h2>${S.tickets.map(t=>card(`<div class="row"><b>${t.cat} · ${t.flat}</b>${tag(t.status)}</div>${esc(t.text)}${t.status==='Open'?'<div style="margin-top:8px">'+btn('Mark resolved','resolve',t.id,1)+'</div>':''}`)).join('')||none('No complaints.')}`}}};
+
+VIEWS.owner={home:()=>{const p=S.requests.filter(r=>r.status==='Paid'),sum=f=>p.reduce((a,r)=>a+f(r),0);
+return `<h2>Our UPI ID</h2>${card(`<input id="iu" placeholder="Business UPI ID" aria-label="I-Manage UPI ID" value="${esc(S.upi.imanage)}">`+btn('Save','saveupi','imanage',1))}<h2>Payments to verify</h2>${S.requests.filter(r=>r.status==='Verifying').map(r=>card(`<b>Flat ${esc(r.flat)} · ${rs(r.amt)}</b><div class="mut">${esc(r.provider||r.service)} · UTR ${r.utr}</div><div class="row" style="justify-content:flex-start">${btn('Money received','vok','requests:'+r.id,1)}${btn('Not received','vno','requests:'+r.id)}</div>`)).join('')||none('Nothing to verify.')}<h2>I-Manage earnings</h2>${card(`Collected <b>${rs(sum(r=>r.amt))}</b><br>Our commission <b>${rs(sum(r=>r.fee))}</b><br>Owed to providers <b>${rs(sum(r=>r.amt-r.fee))}</b>`)}<h2>Commission rate (%)</h2>${card(`<input id="cr" type="number" aria-label="Commission percent" value="${S.rate}">`+btn('Save','setrate','',1)+'<div class="mut">Applies to future payments. Deducted from the provider’s share.</div>')}<h2>Payments</h2>${p.map(r=>card(`<div class="row"><b>${esc(r.provider||r.service)}</b><b>${rs(r.amt)}</b></div><div class="mut">Flat ${r.flat} · Commission ${rs(r.fee)} · Provider gets ${rs(r.amt-r.fee)}${provUpi(r)?' · '+esc(provUpi(r)):''}</div>${r.settled?tag('Provider paid'):btn('Mark provider paid','settle',r.id)}`)).join('')||none('No payments yet.')}`}};
+
+function render(){
+$('roles').innerHTML=['resident','guard','admin','owner'].map(r=>`<button class="${S.role===r?'on':''}" data-a="role" data-id="${r}">${r==='owner'?'I-Manage':r[0].toUpperCase()+r.slice(1)}</button>`).join('');
+$('main').innerHTML=(VIEWS[S.role][S.view]||VIEWS[S.role].home)();
+const tabs=S.role==='resident'?[['home','Home'],['visitors','Visitors'],['dues','Dues'],['help','Help']]:[];
+$('nav').style.display=tabs.length?'flex':'none';
+$('nav').innerHTML=tabs.map(([i,n])=>`<button class="${S.view===i?'on':''}" data-a="go" data-id="${i}">${n}</button>`).join('');
+const q=S.role==='resident'&&S.view==='pay'&&due_();if(q&&q.pa&&window.QRCode)new QRCode($('qr'),{text:q.link,width:180,height:180});
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+let tm;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',2200)}
+const val=i=>$(i).value.trim();
+const need=(...ids)=>ids.every(i=>val(i))||(toast('Please fill all fields'),false);
+const find=(k,id)=>S[k].find(x=>x.id==id);
+const norm=t=>t.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const provUpi=r=>(S.providers.find(p=>p.name===r.provider&&p.service===r.service)||{}).upi||'';
+const okUpi=u=>/^[A-Za-z0-9._-]+@[A-Za-z][A-Za-z0-9.]*$/.test(u);
+function due_(){if(!S.paying)return;const{k,id}=S.paying,x=find(k,id);if(!x||(k==='bills'?x.paid||x.utr:x.status!=='Payment due'))return;
+const pa=S.upi[k==='bills'?'society':'imanage'],label=k==='bills'?x.title:x.service+' · '+(x.provider||'');
+return{x,amt:x.amt,pa,label,link:`upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(k==='bills'?'Amrapali Leisure Valley':'I-Manage')}&am=${x.amt}&cu=INR&tn=${encodeURIComponent(label)}`}}
+const ACT={
+upipay:v=>{const[k,id]=v.split(':');S.paying={k,id};S.view='pay';scrollTo(0,0)},
+copy:t=>{if(window.Android){Android.copy(t);toast('Copied');return false}navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>toast('Please copy it by hand'));return false},
+utrsend:()=>{const u=val('utr'),d=due_();if(!d)return false;if(!/^\d{12}$/.test(u)){toast('Enter the 12-digit UTR');return false}
+if([...S.bills,...S.requests].some(x=>x.utr===u)){toast('UTR already used');return false}d.x.utr=u;if(S.paying.k==='requests')d.x.status='Verifying';S.view=S.paying.k==='bills'?'dues':'home_services';toast('Sent for verification')},
+vok:v=>{const[k,id]=v.split(':'),x=find(k,id);if(k==='bills')x.paid=true;else{x.fee=Math.round(x.amt*S.rate)/100;x.status='Paid'}toast('Payment confirmed')},
+vno:v=>{const[k,id]=v.split(':'),x=find(k,id);delete x.utr;if(k==='requests')x.status='Payment due';toast('Marked not received')},
+settle:id=>{find('requests',id).settled=true},
+saveupi:w=>{const u=val(w==='society'?'su':'iu');if(u&&!okUpi(u)){toast('Check the UPI ID');return false}S.upi[w]=u;toast('Saved')},
+svc:n=>{S.svc=n},
+request:()=>{if(!need('rd'))return false;S.requests.unshift({id:nid(),flat:ME,service:S.svc,provider:val('rp'),date:val('rd'),slot:val('rs'),note:val('rn'),status:'Requested'});toast('Request sent')},
+rcancel:id=>{find('requests',id).status='Cancelled'},confirm:id=>{find('requests',id).status='Confirmed'},done:id=>{const a=Math.round(+val('amt'+id));if(!(a>0)){toast('Enter the bill amount');return false}const r=find('requests',id);r.amt=a;r.status='Payment due'},
+padd:()=>{if(!need('an2'))return false;if(val('au')&&!okUpi(val('au'))){toast('Check the UPI ID');return false}S.providers.push({id:nid(),service:val('as2'),name:val('an2'),upi:val('au')});toast('Provider approved')},
+prem:id=>{S.providers=S.providers.filter(p=>p.id!=id)},
+setrate:()=>{const n=+val('cr');if(!val('cr')||!(n>=0&&n<=50)){toast('Enter 0 to 50');return false}S.rate=n;toast('Commission updated')},
+vehicle:()=>{if(!need('pn'))return false;const no=norm(val('pn'));if(!no||S.vehicles.some(v=>v.no===no)){toast('Already registered or invalid');return false}S.vehicles.push({id:nid(),flat:ME,no,kind:val('pk'),slot:''});toast('Vehicle registered')},
+slot:id=>{let n=1;while(S.vehicles.some(v=>v.slot==='P-'+n))n++;find('vehicles',id).slot='P-'+n},
+vpark:()=>{if(!need('pv','pd'))return false;const used=S.vparks.filter(v=>v.date===val('pd')).map(v=>v.slot);const slot=['V-1','V-2','V-3','V-4','V-5'].find(s=>!used.includes(s));if(!slot){toast('No spot free that day');return false}S.vparks.push({id:nid(),flat:ME,no:norm(val('pv')),date:val('pd'),slot});toast('Reserved '+slot)},
+vcancel:id=>{S.vparks=S.vparks.filter(v=>v.id!=id)},
+lookup:()=>{if(!need('gv'))return false;const q=norm(val('gv')),v=S.vehicles.find(v=>v.no===q),p=S.vparks.find(v=>v.no===q);toast(v?'Resident vehicle · Flat '+v.flat:p?'Visitor · '+p.date+' · '+p.slot:'Not registered');return false},
+list:()=>{if(!need('mt','mp'))return false;if(!(+val('mp')>0)){toast('Enter a valid price');return false}S.items.unshift({id:nid(),flat:ME,title:val('mt'),price:+val('mp'),desc:val('md'),sold:false,buyers:[]});toast('Item listed')},
+want:id=>{find('items',id).buyers.push(ME);toast('Interest sent')},sold:id=>{find('items',id).sold=true},
+remove:id=>{S.items=S.items.filter(x=>x.id!=id)},
+role:id=>{S.role=id;S.view='home'},go:id=>{S.view=id;scrollTo(0,0)},
+allow:id=>{find('visitors',id).status='Approved'},deny:id=>{find('visitors',id).status='Denied'},
+in:id=>{find('visitors',id).status='Inside'},out:id=>{find('visitors',id).status='Left'},
+invite:()=>{if(!need('vn'))return false;S.visitors.unshift({id:nid(),name:val('vn'),type:val('vt'),flat:ME,status:'Approved',code:String(Math.floor(100000+Math.random()*900000))});toast('Entry code created')},
+ask:()=>{if(!need('gn','gf'))return false;S.visitors.unshift({id:nid(),name:val('gn'),type:val('gt'),flat:val('gf').toUpperCase(),status:'Waiting'});toast('Request added')},
+code:()=>{const v=S.visitors.find(v=>v.code===val('gc')&&v.status==='Approved');if(!v){toast('Code not valid');return false}v.status='Inside';toast(v.name+' checked in')},
+ticket:()=>{if(!need('tt'))return false;S.tickets.unshift({id:nid(),flat:ME,cat:val('tc'),text:val('tt'),status:'Open'});toast('Complaint submitted')},
+resolve:id=>{find('tickets',id).status='Resolved'},
+book:()=>{if(!need('ad'))return false;const b={id:nid(),flat:ME,name:val('an'),date:val('ad'),slot:val('as')};
+if(S.bookings.some(x=>x.name===b.name&&x.date===b.date&&x.slot===b.slot)){toast('Slot already booked');return false}S.bookings.push(b);toast('Booked')},
+cancel:id=>{S.bookings=S.bookings.filter(b=>b.id!=id)},
+notice:()=>{if(!need('nt','nb'))return false;S.notices.unshift({id:nid(),title:val('nt'),body:val('nb')});toast('Notice posted')},
+bill:()=>{if(!need('bf','bt','ba'))return false;if(!(+val('ba')>0)){toast('Enter a valid amount');return false}S.bills.unshift({id:nid(),flat:val('bf').toUpperCase(),title:val('bt'),amt:+val('ba'),paid:false});toast('Bill raised')}
+};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a](b.dataset.id)!==false)render()});
+/* ---------- Full menu ---------- */
+const TODAY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const REC={alerts:[],msgs:[],kids:[],gate:[],posts:[{id:1,flat:'B-104',a:['Lost keys found near the lift'],c:[]}],polls:[],events:[],ask:[],devices:[],interest:[],
+homes:[{id:1,flat:'C-201',a:['Rent','2 BHK, second floor','22000','Semi-furnished'],c:[]}],rides:[{id:1,flat:'B-104',a:['Leisure Valley','Cyber City',TODAY(),'09:00','3'],c:[]}],
+family:[],helps:[{id:1,flat:'B-104',a:['Sample helper','Cook','Mornings'],c:[]}],plans:[],pets:[]};
+S.rec={...JSON.parse(JSON.stringify(REC)),...(S.rec||{})};
+S.profile=S.profile||{name:'Sample Resident',listed:true};
+S.secPhone=S.secPhone||'';
+
+['Salon (Women)','Salon (Men)','Makeup','Massage (Women)','Massage (Men)'].forEach((s,i)=>{
+ HOME.push([s,['💇‍♀️','💇‍♂️','💄','💆‍♀️','💆‍♂️'][i]]);
+ S.seeded=S.seeded||{};
+ if(!S.seeded[s]){S.seeded[s]=1;S.providers.push({id:100+i,service:s,name:'Sample '+s+' partner'})}
+});
+const BEAUTY=HOME.slice(6).map(x=>x[0]);
+
+const MENU=[
+['Quick actions',[['preapprove','✅','Pre-approve'],['salon','💆','Salon & Spa'],['rides','🚘','Carpool'],['home_services','🧰','Home services'],['dues','💳','Dues'],['help','🛠️','Complaints'],['parking','🅿️','Parking']]],
+['Community',[['residents','📇','Residents'],['searchv','🔎','Search Vehicle'],['findhelp','🧑‍🍳','Find Daily Help'],['amenity','🏸','Amenities'],['rides','🚘','Carpool'],['ask','🙋','Ask Society']]],
+['Visitors & Security',[['alert','🚨','Raise Alert'],['guest','👤','Invite Guest'],['cab','🚕','Cab / Auto'],['delivery','🛵','Allow Delivery'],['vhelp','🔧','Visiting Help'],['callsec','📞','Call Security'],['msgs','✉️','Message Guard'],['passes','🎫','My Passes'],['kids','🧒','Allow Kid Exit'],['gate','📦','Gatepass'],['visitors','🕘','My Visitors']]],
+['Feed',[['posts','📝','Create Post'],['polls','📊','Create Poll'],['events','🎉','Host an Event'],['myposts','🗂️','My Posts'],['notices','📢','Notices']]],
+['Smart Devices',[['devices','📲','Manage Devices'],['locks','🔐','Smart Locks']]],
+['Marketplace',[['postprop','🏠','Post Property'],['findhomes','🔍','Find Homes'],['mylist','🏷️','My Listings'],['market','🛒','Create a Listing']]],
+['Household',[['family','👪','My Family'],['helps','🧹','My Daily Help'],['plans','📅','Home Planner'],['parking','🚗','My Vehicles'],['pets','🐾','My Pets']]],
+['Settings',[['testn','🔔','Test Notification'],['myflat','🏡','My Flat'],['myplans','👑','My Plans'],['support','❓','Help & Support']]]];
+const grid=items=>`<div class="grid g4">${items.map(([v,i,n])=>`<button data-a="${v==='testn'?'testn':'go'}" data-id="${v}"><span>${i}</span>${n}</button>`).join('')}</div>`;
+
+/* Simple "form and list" screens. A field is [placeholder, type or list of choices, optional]. */
+const F={
+msgs:{t:'Message Guard',k:'msgs',f:[['Your message']],b:'Send',mine:1,st:'Sent'},
+kids:{t:'Allow Kid Exit',k:'kids',f:[['Child’s first name'],['Going with'],['Date','date'],['Leaving at','time']],b:'Allow exit',mine:1,st:'Allowed'},
+gate:{t:'Gatepass',k:'gate',f:[['Type',['Moving out goods','Bringing in goods','Vendor material']],['Items'],['Date','date']],b:'Create gatepass',mine:1,st:'Issued'},
+posts:{t:'Create Post',k:'posts',f:[['Write something for your neighbours']],b:'Post'},
+ask:{t:'Ask Society',k:'ask',f:[['Your question']],b:'Ask'},
+polls:{t:'Create Poll',k:'polls',f:[['Question'],['Option 1'],['Option 2'],['Option 3 (optional)','text',1]],b:'Create poll'},
+events:{t:'Host an Event',k:'events',f:[['Event name'],['Date','date'],['Venue']],b:'Create event'},
+devices:{t:'Manage Devices',k:'devices',f:[['Device name'],['Type',['Door lock','Camera','Video doorbell','Other']]],b:'Add to my list',mine:1,note:'This keeps a list only. It does not control any device yet.'},
+postprop:{t:'Post Property',k:'homes',f:[['For',['Rent','Sale']],['Size and floor'],['Price in ₹','number'],['Details','text',1]],b:'Post',mine:1},
+rides:{t:'Carpool',k:'rides',f:[['From'],['To'],['Date','date'],['Time','time'],['Free seats','number']],b:'Offer a ride'},
+family:{t:'My Family',k:'family',f:[['Name'],['Relation']],b:'Add',mine:1},
+helps:{t:'My Daily Help',k:'helps',f:[['Name'],['Work',['Maid','Cook','Driver','Nanny','Car cleaner','Milk / newspaper']],['Timing']],b:'Add',mine:1},
+plans:{t:'Home Planner',k:'plans',f:[['Task'],['Date','date']],b:'Add task',mine:1,st:'To do'},
+pets:{t:'My Pets',k:'pets',f:[['Pet name'],['Kind',['Dog','Cat','Bird','Other']],['Vaccination due','date',1]],b:'Add pet',mine:1}};
+
+const acts=h=>h?`<div class="row" style="justify-content:flex-start;margin-top:8px">${h}</div>`:'';
+function recCard(k,r,mode){
+ const mine=r.flat===ME,key=k+':'+r.id;let body=r.a.filter(Boolean).map((x,i)=>i?`<div class="mut">${esc(x)}</div>`:`<b>${esc(x)}</b>`).join(''),b='';
+ if(k==='polls'){const voted=r.c.some(v=>v[0]===ME);body=`<b>${esc(r.a[0])}</b>`+r.a.slice(1).filter(Boolean).map((o,i)=>`<div class="row" style="margin-top:6px"><span>${esc(o)} · ${r.c.filter(v=>v[1]===i).length}</span>${mode||voted?'':btn('Vote','vote',key+':'+i)}</div>`).join('')}
+ if(k==='rides'){const full=r.c.length>=+r.a[4];body=`<b>${esc(r.a[0])} → ${esc(r.a[1])}</b><div class="mut">${esc(r.a[2])} at ${esc(r.a[3])} · ${Math.max(0,r.a[4]-r.c.length)} seats left</div>`;if(mine&&r.c.length)body+=`<div class="mut">Asked: ${r.c.join(', ')}</div>`;if(!mode&&!mine)b+=r.c.includes(ME)?tag('Seat requested'):full?tag('Full'):btn('Request seat','join',key,1)}
+ if(k==='events'){body+=`<div class="mut">${r.c.length} going</div>`;if(!mode)b+=r.c.includes(ME)?tag('You are going'):btn('I will attend','join',key,1)}
+ if(k==='homes'){body=`<b>${esc(r.a[0])}: ${esc(r.a[1])}</b><div>${rs(+r.a[2]||0)} <span class="mut">${esc(r.a[3]||'')}</span></div>`;if(mine&&r.c.length)body+=`<div class="mut">Interested: ${r.c.join(', ')}</div>`;if(!mode&&!mine)b+=r.c.includes(ME)?tag('Interest sent'):btn("I'm interested",'join',key,1)}
+ if(k==='ask'){body+=r.c.map(x=>`<div class="mut">↳ ${esc(x)}</div>`).join('');if(!mode||mode==='admin')b+=`<input id="re${r.id}" placeholder="Write a reply" aria-label="Reply">`+btn('Reply','reply',r.id)}
+ if(k==='plans'&&r.st==='To do')b+=btn('Done','status',key+':Done');
+ if(mode==='guard'){const next={msgs:['Sent','Read','Mark read'],kids:['Allowed','Exited','Mark exited'],gate:['Issued','Checked','Items checked'],alerts:['Raised','Acknowledged','Acknowledge']}[k];if(next&&r.st===next[0])b+=btn(next[2],'status',key+':'+next[1],1)}
+ else if(mine&&!mode||mode==='admin')b+=btn('Remove','del',key);
+ return card(`<div class="row"><span class="mut">Flat ${r.flat}</span>${r.st?tag(r.st):''}</div>${body}${acts(b)}`);
+}
+const list=(k,filter=()=>1,mode='')=>S.rec[k].filter(filter).map(r=>recCard(k,r,mode)).join('')||none('Nothing here yet.');
+function formView(key){const d=F[key];return `<h2>${d.t}</h2>${card(d.f.map(([p,t],i)=>Array.isArray(t)?sel('f'+i,t):`<label class="mut">${p}<input id="f${i}" type="${t||'text'}"></label>`).join('')+btn(d.b,'save',key,1)+(d.note?`<div class="mut">${d.note}</div>`:''))}${list(d.k,d.mine?r=>r.flat===ME:undefined)}`}
+
+const V=VIEWS.resident;
+Object.keys(F).forEach(k=>V[k]=()=>formView(k));
+V.home=()=>{const w=S.visitors.filter(v=>v.flat===ME&&v.status==='Waiting');
+return `<div class="mut">Flat ${ME}</div>${w.length?'<h2>At the gate now</h2>'+w.map(v=>vis(v,approve(v))).join(''):''}${MENU.map(([t,items])=>`<h2>${t}</h2>${grid(items)}`).join('')}`};
+
+const invite=(title,type,types)=>()=>`<h2>${title}</h2>${card(`<label class="mut">${type==='Cab'?'Vehicle number or driver':type==='Delivery'?'Company or person':'Name'}<input id="pn"></label>`+(types?sel('pt',types):`<input type="hidden" id="pt" value="${type}">`)+`<label class="mut">Date<input id="pd" type="date" value="${TODAY()}"></label>`+btn('Create entry code','preok','',1))}<h2>Upcoming</h2>${S.visitors.filter(v=>v.flat===ME&&v.status==='Approved'&&(types||v.type===type)).map(v=>vis(v)).join('')||none('No passes yet.')}`;
+V.preapprove=invite('Pre-approve a visitor','',['Guest','Delivery','Cab','Visiting help','Daily help']);
+V.guest=invite('Invite Guest','Guest');V.cab=invite('Cab / Auto','Cab');V.delivery=invite('Allow Delivery','Delivery');V.vhelp=invite('Visiting Help','Visiting help');
+V.passes=()=>`<h2>My Passes</h2>${S.visitors.filter(v=>v.flat===ME&&v.code&&v.status==='Approved').map(v=>vis(v)).join('')||none('No visitor passes.')}<h2>Gatepasses</h2>${list('gate',r=>r.flat===ME)}`;
+
+V.salon=()=>`<h2>Salon, Makeup & Massage</h2><p class="mut">Professional services from society-approved providers.</p><div class="grid">${HOME.filter(x=>BEAUTY.includes(x[0])).map(([n,i])=>`<button data-a="salonpick" data-id="${n}"><span>${i}</span>${n}</button>`).join('')}</div>`;
+V.residents=()=>`<h2>Residents</h2>${S.profile.listed?card(`<b>${esc(S.profile.name)}</b><div class="mut">Flat ${ME}</div>`):''}${card('<b>Sample neighbour</b><div class="mut">Flat B-104</div>')}<p class="mut">Phone numbers are not shown.</p>`;
+V.searchv=()=>`<h2>Search Vehicle</h2>${card(inp('gv','Vehicle number')+btn('Search','lookup','',1))}`;
+V.findhelp=()=>`<h2>Find Daily Help</h2>${S.rec.helps.map(r=>card(`<b>${esc(r.a[0])}</b><div class="mut">${esc(r.a[1])} · ${esc(r.a[2])} · works at Flat ${r.flat}</div>`)).join('')||none('No helpers listed.')}`;
+V.alert=()=>`<h2>Raise Alert</h2>${card('<b>In an emergency call 112.</b><div class="mut">This test app does not reach anyone on another phone.</div>')}<div class="grid">${['Fire','Medical','Theft','Lift stuck','Other'].map(t=>`<button data-a="raise" data-id="${t}">${t}</button>`).join('')}</div><h2>My alerts</h2>${list('alerts',r=>r.flat===ME)}`;
+V.callsec=()=>`<h2>Call Security</h2>${S.secPhone?card(`<b>${esc(S.secPhone)}</b><p><a href="tel:${esc(S.secPhone)}" style="color:var(--pri)">Call now</a></p>`):none('The admin has not added the security number yet.')}`;
+V.myposts=()=>`<h2>My Posts</h2>${list('posts',r=>r.flat===ME)}`;
+V.locks=()=>`<h2>Smart Locks</h2>${card('<b>Coming soon</b><p class="mut">No lock is connected to I-Manage yet.</p>'+(S.rec.interest.length?tag('Interest recorded'):btn('I am interested','lockme','',1)))}`;
+V.findhomes=()=>`<h2>Find Homes</h2>${list('homes')}`;
+V.mylist=()=>`<h2>My items</h2>${S.items.filter(x=>x.flat===ME).map(x=>card(`<div class="row"><b>${esc(x.title)}</b><b>${rs(x.price)}</b></div>${x.sold?tag('Sold'):btn('Mark sold','sold',x.id)}`)).join('')||none('No items listed.')}<h2>My properties</h2>${list('homes',r=>r.flat===ME)}`;
+V.myflat=()=>`<h2>My Flat</h2>${card(`<b>Flat ${ME}</b><label class="mut">Your name<input id="nm" value="${esc(S.profile.name)}"></label><div class="row">${btn('Save name','myname','',1)}${btn(S.profile.listed?'Hide me from directory':'Show me in directory','listed')}</div>`)}`;
+V.myplans=()=>`<h2>My Plans</h2>${card('<b>Free test plan</b><div class="mut">Paid plans are not set up yet.</div>')}`;
+V.support=()=>`<h2>Help & Support</h2>${card('<b>How do visitors get in?</b><div class="mut">Pre-approve them and share the entry code.</div>')}${card('<b>Why is my payment “Verifying”?</b><div class="mut">The receiver has to confirm the money arrived.</div>')}${btn('Raise a complaint','go','help',1)}`;
+
+const guardHome=VIEWS.guard.home,adminHome=VIEWS.admin.home;
+VIEWS.guard.home=()=>`<h2>Alerts</h2>${list('alerts',r=>r.st==='Raised','guard')}${guardHome()}<h2>Messages</h2>${list('msgs',undefined,'guard')}<h2>Kid exit</h2>${list('kids',undefined,'guard')}<h2>Gatepasses</h2>${list('gate',undefined,'guard')}`;
+VIEWS.admin.home=()=>`<h2>Alerts</h2>${list('alerts',r=>r.st==='Raised','guard')}${adminHome()}<h2>Security phone number</h2>${card(`<input id="sp" type="tel" aria-label="Security phone" value="${esc(S.secPhone)}">`+btn('Save','secsave','',1))}<h2>Ask Society</h2>${list('ask',undefined,'admin')}<h2>Posts</h2>${list('posts',undefined,'admin')}`;
+
+const rec=v=>{const [k,id,x]=v.split(':');return{k,r:S.rec[k].find(r=>r.id==id),x}};
+const baseCode=ACT.code;
+Object.assign(ACT,{
+save:key=>{const d=F[key],a=d.f.map((_,i)=>val('f'+i));if(d.f.some((f,i)=>!f[2]&&!a[i])){toast('Please fill all fields');return false}
+ if(d.f.some((f,i)=>f[1]==='number'&&a[i]&&!(+a[i]>0))){toast('Enter a number above 0');return false}
+ S.rec[d.k].unshift({id:nid(),flat:ME,a,c:[],st:d.st||''});toast('Saved')},
+del:v=>{const{k,r}=rec(v);S.rec[k]=S.rec[k].filter(x=>x!==r)},
+status:v=>{const{r,x}=rec(v);r.st=x},
+vote:v=>{const{r,x}=rec(v);if(!r.c.some(c=>c[0]===ME))r.c.push([ME,+x])},
+join:v=>{const{r}=rec(v);if(!r.c.includes(ME))r.c.push(ME)},
+reply:id=>{if(!need('re'+id))return false;S.rec.ask.find(r=>r.id==id).c.push((S.role==='admin'?'Admin':ME)+': '+val('re'+id))},
+raise:t=>{S.rec.alerts.unshift({id:nid(),flat:ME,a:[t],c:[],st:'Raised'});toast('Alert recorded (test only)')},
+preok:()=>{if(!need('pn','pd'))return false;if(val('pd')<TODAY()){toast('Choose today or later');return false}S.visitors.unshift({id:nid(),name:val('pn'),type:val('pt'),date:val('pd'),flat:ME,status:'Approved',code:String(Math.floor(100000+Math.random()*900000))});toast('Entry code created')},
+code:()=>{const v=S.visitors.find(v=>v.code===val('gc')&&v.status==='Approved');if(v&&v.date&&v.date!==TODAY()){toast('Pass is for '+v.date);return false}return baseCode()},
+salonpick:n=>{S.svc=n;S.view='home_services';scrollTo(0,0)},
+lockme:()=>{S.rec.interest.push(ME)},
+testn:()=>{toast('Test alert (inside the app only)');return false},
+myname:()=>{if(!need('nm'))return false;S.profile.name=val('nm');toast('Saved')},
+listed:()=>{S.profile.listed=!S.profile.listed},
+secsave:()=>{const p=val('sp');if(p&&!/^\+?[0-9 -]{3,15}$/.test(p)){toast('Check the number');return false}S.secPhone=p;toast('Saved')}
+});
+
+/* ---------- Bold look and advanced features ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root{--pri:#4f3cc9;--on:#fff;--soft:#ece9fd;--bg:#f3f3fa;--card:#fff;--ink:#17152b;--mut:#66637f;--line:#e2e0ef}
+@media(prefers-color-scheme:dark){:root{--pri:#a99bff;--on:#14103a;--soft:#2b2650;--bg:#0f0e1a;--card:#191829;--ink:#eeedf8;--mut:#a3a0bd;--line:#2e2c46}}
+:root[data-theme=light]{--pri:#4f3cc9;--on:#fff;--soft:#ece9fd;--bg:#f3f3fa;--card:#fff;--ink:#17152b;--mut:#66637f;--line:#e2e0ef;color-scheme:light}
+:root[data-theme=dark]{--pri:#a99bff;--on:#14103a;--soft:#2b2650;--bg:#0f0e1a;--card:#191829;--ink:#eeedf8;--mut:#a3a0bd;--line:#2e2c46;color-scheme:dark}
+body{font-size:16px}
+header{margin:0 -14px 6px;padding:18px 16px 16px;background:linear-gradient(135deg,#3b2bb5,#7a3fd1 60%,#c2418f);color:#fff;border-radius:0 0 26px 26px}
+header h1{color:#fff;font-size:28px;letter-spacing:-.5px}header .mut{color:#ece8ff}
+header .roles button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;padding:8px 2px;font-size:14px}
+header .roles button.on{background:#fff;color:#3b2bb5;border-color:#fff}
+.tools{position:absolute;right:0;top:0;display:flex;gap:6px}.tools button{background:rgba(255,255,255,.18);border:0;color:#fff;padding:6px 10px}
+.head{position:relative}
+h2{font-size:18px;font-weight:800;margin:22px 0 10px}
+.card{border:0;border-radius:18px;padding:14px;box-shadow:0 3px 14px rgba(40,30,110,.09)}
+button.p{box-shadow:0 4px 12px rgba(79,60,201,.3)}
+.grid button{border:0;border-radius:18px;background:var(--card);box-shadow:0 3px 12px rgba(40,30,110,.09);font-weight:600}
+:root{color-scheme:light dark}.g4 button{background:none;box-shadow:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.g4 span{width:58px;height:58px;margin:0 auto 6px;border-radius:19px;display:grid;place-items:center;font-size:27px;background:var(--c,var(--soft));box-shadow:0 3px 10px rgba(40,30,110,.1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats button{border:0;border-radius:16px;color:#fff;padding:12px 4px;font-size:12px;font-weight:600}.stats b{display:block;font-size:22px}
+.bar{height:10px;border-radius:9px;background:var(--soft);margin:4px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f3cc9,#c2418f)}
+.code{font-size:32px;font-weight:800;letter-spacing:6px;text-align:center;color:var(--pri)}
+nav{box-shadow:0 -4px 18px rgba(40,30,110,.12)}nav button{font-size:12px;border-radius:14px;padding:6px}nav span{display:block;font-size:20px}
+</style>`);
+const theme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme};
+const TINT=['#ffe3ec','#e3ecff','#fff0d6','#dcf6ea','#e6f7fb','#f3e3ff','#ffe8dc','#e8e9f3'];
+const waiting=()=>S.visitors.filter(v=>v.flat===ME&&v.status==='Waiting');
+const myDues=()=>S.bills.filter(b=>b.flat===ME&&!b.paid&&!b.utr).reduce((a,b)=>a+b.amt,0)+S.requests.filter(r=>r.flat===ME&&r.status==='Payment due').reduce((a,r)=>a+r.amt,0);
+const notes=()=>[
+...waiting().map(v=>['🚪',v.name+' is waiting at the gate','visitors']),
+...S.bills.filter(b=>b.flat===ME&&!b.paid&&!b.utr).map(b=>['💳',b.title+' · '+rs(b.amt)+' due','dues']),
+...S.requests.filter(r=>r.flat===ME&&['Confirmed','Payment due'].includes(r.status)).map(r=>['🧰',r.service+': '+r.status,'home_services']),
+...S.notices.slice(0,3).map(n=>['📢',n.title,'notices'])];
+
+const R=VIEWS.resident;
+R.home=()=>{const w=waiting(),open=S.tickets.filter(t=>t.flat===ME&&t.status==='Open').length;
+const stat=(n,label,to,bg)=>`<button data-a="go" data-id="${to}" style="background:${bg}"><b>${n}</b>${label}</button>`;
+return `<div class="stats">${stat(rs(myDues()),'To pay','payments','linear-gradient(135deg,#e0527a,#b4306b)')}${stat(w.length,'At the gate','visitors','linear-gradient(135deg,#d9731a,#b4530f)')}${stat(open,'Complaints','help','linear-gradient(135deg,#1c9a80,#0f6b7a)')}</div>
+${w.length?'<h2>At the gate now</h2>'+w.map(v=>vis(v,approve(v))).join(''):''}
+<input id="find" type="search" placeholder="🔍 Search any service or menu" aria-label="Search menu" style="margin:14px 0 0;border-radius:16px;padding:13px 16px">
+${MENU.map(([t,items],i)=>`<section><h2>${t}</h2><div style="--c:${TINT[i%8]}">${grid(items)}</div></section>`).join('')}`};
+
+R.payments=()=>{const paid=[...S.bills.filter(b=>b.flat===ME&&b.paid).map(b=>[b.title,b.amt,b.utr]),...S.requests.filter(r=>r.flat===ME&&r.status==='Paid').map(r=>[r.service+' · '+(r.provider||''),r.amt,r.utr,r])];
+const due=S.requests.filter(r=>r.flat===ME&&r.status==='Payment due');
+return `${R.dues()}${due.map(r=>reqCard(r,btn('Pay by UPI','upipay','requests:'+r.id,1))).join('')}<h2>Payment history</h2>${paid.map(([t,a,u,r])=>card(`<div class="row"><b>${esc(t)}</b><b>${rs(a)}</b></div><div class="mut">${u?'UTR '+u:'Sample record'}</div>${r?r.rating?'<div>'+'★'.repeat(r.rating)+'</div>':'<div class="row" style="justify-content:flex-start;margin-top:8px"><span class="mut">Rate:</span>'+[1,2,3,4,5].map(n=>btn(n+'★','rate',r.id+':'+n)).join('')+'</div>':''}`)).join('')||none('No payments yet.')}`};
+
+const hs=R.home_services;
+R.home_services=()=>{const ps=S.providers.filter(p=>p.service===S.svc).map(p=>{const x=S.requests.filter(r=>r.rating&&r.provider===p.name&&r.service===p.service);return x.length?`<div class="mut">${esc(p.name)}: ★ ${(x.reduce((a,r)=>a+r.rating,0)/x.length).toFixed(1)} (${x.length})</div>`:''}).join('');return ps+hs()};
+
+R.alerts_center=()=>`<h2>Notifications</h2>${notes().map(([i,t,to])=>card(`<div class="row"><span>${i} ${esc(t)}</span>${btn('Open','go',to)}</div>`)).join('')||none('You are all caught up.')}`;
+
+const passText=v=>`I-Manage visitor pass\nName: ${v.name}\nFlat: ${v.flat}${v.date?'\nDate: '+v.date:''}\nEntry code: ${v.code}`;
+R.passes=()=>`<h2>My Passes</h2>${S.visitors.filter(v=>v.flat===ME&&v.code&&v.status==='Approved').map(v=>card(`<b>${esc(v.name)}</b><div class="mut">${esc(v.type)}${v.date?' · '+esc(v.date):''}</div><div class="code">${v.code}</div><div class="row">${btn('Copy pass','copypass',v.id)}<a href="https://wa.me/?text=${encodeURIComponent(passText(v))}" target="_blank" rel="noopener" style="color:var(--pri);font-weight:600">Share on WhatsApp</a></div>`)).join('')||none('No visitor passes. Pre-approve a visitor first.')}<h2>Gatepasses</h2>${list('gate',r=>r.flat===ME)}`;
+
+const adm=VIEWS.admin.home;
+VIEWS.admin.home=()=>{const got=S.bills.filter(b=>b.paid).reduce((a,b)=>a+b.amt,0),all=S.bills.reduce((a,b)=>a+b.amt,0);
+const cats={};S.tickets.filter(t=>t.status==='Open').forEach(t=>cats[t.cat]=(cats[t.cat]||0)+1);const max=Math.max(1,...Object.values(cats));
+const bar=(l,v,p)=>`<div class="row"><span>${l}</span><b>${v}</b></div><div class="bar"><i style="width:${p}%"></i></div>`;
+return `<h2>Insights</h2>${card(bar('Dues collected',rs(got)+' of '+rs(all),all?got/all*100:0)+'<div class="mut">Open complaints by type</div>'+(Object.entries(cats).map(([c,n])=>bar(c,n,n/max*100)).join('')||'<div>None open</div>'))}${adm()}`};
+
+Object.assign(ACT,{
+rate:v=>{const[id,n]=v.split(':');find('requests',id).rating=+n;toast('Thanks for rating')},
+copypass:id=>ACT.copy(passText(find('visitors',id))),
+theme:()=>{const dark=S.theme?S.theme==='dark':window.matchMedia?.('(prefers-color-scheme: dark)').matches;S.theme=dark?'light':'dark'}
+});
+addEventListener('input',e=>{if(e.target.id!=='find')return;const q=e.target.value.trim().toLowerCase();
+document.querySelectorAll('#main section').forEach(s=>{let any=false;s.querySelectorAll('.g4 button').forEach(b=>{const hit=b.textContent.toLowerCase().includes(q);b.style.display=hit?'':'none';any=any||hit});s.style.display=any?'':'none'})});
+
+const baseRender=render;
+render=function(){
+ theme();baseRender();
+ const n=S.role==='resident'?notes().length:0;
+ let t=$('tools');
+ if(!t){document.querySelector('header').classList.add('head');document.querySelector('header').insertAdjacentHTML('beforeend','<div class="tools" id="tools" style="top:16px;right:14px"></div>');t=$('tools')}
+ t.innerHTML=(S.role==='resident'?`<button data-a="go" data-id="alerts_center" aria-label="Notifications">🔔 ${n||''}</button>`:'')+'<button data-a="theme" aria-label="Light or dark">🌓</button>';
+ if(S.role==='resident')$('nav').innerHTML=[['home','🏠','Home'],['visitors','🚪','Visitors'],['salon','💆','Salon'],['payments','💳','Pay'],['help','🛠️','Help']].map(([v,i,l])=>`<button class="${S.view===v?'on':''}" data-a="go" data-id="${v}"><span>${i}</span>${l}</button>`).join('');
+};
+
+/* ---------- Amrapali Leisure Valley: colours and gate approval ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root{--pri:#0b56c4;--on:#fff;--soft:#fff0b3;--bg:#fff8d9;--card:#fff;--ink:#0e1f3d;--mut:#55627c;--line:#eadf9f}
+@media(prefers-color-scheme:dark){:root{--pri:#ffd43b;--on:#0a1a38;--soft:#1d3566;--bg:#08142e;--card:#11224a;--ink:#f2f5ff;--mut:#a9b6d6;--line:#27407a}}
+:root[data-theme=light]{--pri:#0b56c4;--on:#fff;--soft:#fff0b3;--bg:#fff8d9;--card:#fff;--ink:#0e1f3d;--mut:#55627c;--line:#eadf9f}
+:root[data-theme=dark]{--pri:#ffd43b;--on:#0a1a38;--soft:#1d3566;--bg:#08142e;--card:#11224a;--ink:#f2f5ff;--mut:#a9b6d6;--line:#27407a}
+header{background:linear-gradient(135deg,#06347d,#0b56c4 60%,#1479e8);border-bottom:5px solid #ffd43b}
+header .roles button.on{background:#ffd43b;border-color:#ffd43b;color:#06347d}
+.bar i{background:linear-gradient(90deg,#0b56c4,#ffc400)}
+.gate{border:3px solid #0b56c4}
+.stats button{background:#0b56c4!important}.stats button:nth-child(2){background:#fff!important;color:#06347d}
+</style>`);
+TINT.splice(0,TINT.length,'#fff','#d6e6ff');
+S.rec.rides.forEach(r=>{if(r.a[0]==='Green Park')r.a[0]='Leisure Valley'});
+const flatNo=t=>{const m=t.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([A-Z]+)(\d+)$/);return m?m[1]+'-'+m[2]:''};
+const askBase=ACT.ask,billBase=ACT.bill;
+ACT.ask=()=>{if(!need('gn','gf'))return false;const f=flatNo(val('gf'));if(!f){toast('Enter flat like A-302');return false}
+ $('gf').value=f;askBase();toast(f===ME?'Sent to Flat '+f+'. Tap Resident to see it':'Saved. Test resident is only '+ME)};
+ACT.bill=()=>{const f=flatNo(val('bf'));if(val('bf')&&!f){toast('Enter flat like A-302');return false}if(f)$('bf').value=f;return billBase()};
+/* Older entries typed as a302 are corrected so the owner can see them. */
+S.visitors.forEach(v=>{v.flat=flatNo(v.flat)||v.flat});
+const prevRender=render;
+render=function(){
+ prevRender();
+ const w=waiting();
+ if(S.role==='resident'&&S.view!=='home'&&S.view!=='visitors'&&w.length)$('main').insertAdjacentHTML('afterbegin',`<h2>🔔 Guard is asking for approval</h2>${w.map(v=>vis(v,approve(v))).join('')}`);
+ if(S.role==='resident')$('main').querySelectorAll('[data-a=allow]').forEach(b=>b.closest('.card').classList.add('gate'));
+};
+
+/* ---------- Dark yellow background ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root,:root[data-theme=light]{--warn:#8a4b00;--bad:#b3261e;--bg:#ffff00;--line:#e3cd7a;--mut:#3f4a63}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08142e;--line:#27407a;--mut:#a9b6d6}}
+:root[data-theme=dark]{--bg:#08142e;--line:#27407a;--mut:#a9b6d6}
+header{border-bottom-color:#fff0b3}
+</style>`);
+/* Start in the yellow theme even on phones set to dark mode. The toggle still works. */
+if(!S.yellow){S.yellow=1;S.theme='light'}
+
+/* ---------- Colours: #0000ff, #00ffff, white on #cc99ff ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root,:root[data-theme=light]{--pri:#0000ff;--on:#fff;--soft:#00ffff;--bg:#ccffff;--card:#fff;--ink:#000033;--mut:#26264d;--line:#b9b9ff}
+header{background:#0000ff;border-bottom-color:#fff}header .mut{color:#fff}
+header .roles button.on{background:#00ffff;border-color:#00ffff;color:#0000ff}
+.stats button{background:#0000ff!important}.stats button:nth-child(2){background:#fff!important;color:#0000ff}
+.gate{border:3px solid #0000ff}.bar i{background:#0000ff}
+.tag,.tag.w{background:#00ffff;color:#000033}.tag.b{background:#fff;color:#b3261e;border:1px solid #b3261e}
+</style>`);
+TINT.splice(0,TINT.length,'#fff');
+
+/* ---------- White areas become #ffff00 ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root,:root[data-theme=light]{--card:#ffff00;--line:#b3b300}
+.card,nav,input,select,button:not(.p):not(.on){color:#fff}
+.card{--ink:#fff;--mut:#fff;--pri:#fff}
+input,select{color-scheme:dark}input::placeholder{color:#fff;opacity:1}
+button.p,.card button.p{background:#0000ff;border-color:#0000ff;color:#fff}
+.g4 button,.g4 button:not(.p):not(.on){color:#000033}
+button.on{background:#00ffff;color:#000033}
+header .roles button:not(.on),.tools button{color:#fff}
+.stats button:nth-child(2){background:#ffff00!important;color:#fff!important}
+nav button:not(.on){color:#fff}
+</style>`);
+TINT.splice(0,TINT.length,'#ffff00');
+
+/* ---------- 3D menu icons ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.g4{gap:14px 8px}
+.g4 span{width:64px;height:64px;font-size:30px;margin:0 auto 12px;border-radius:20px;
+background:linear-gradient(160deg,#ff99cc 0%,#ffff00 48%,#e01f7a 100%);border:1px solid #ff77bb;
+box-shadow:inset 0 3px 3px rgba(255,255,255,.65),inset 0 -4px 6px rgba(90,0,45,.35),0 6px 0 #990f50,0 11px 12px rgba(0,0,80,.35);
+text-shadow:0 3px 3px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.g4 button:active span{transform:translateY(5px);box-shadow:inset 0 3px 3px rgba(255,255,255,.5),inset 0 -3px 5px rgba(90,0,45,.35),0 1px 0 #990f50,0 3px 5px rgba(0,0,80,.3)}
+</style>`);
+
+/* ---------- #00ffff page, #ccffff buttons ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+:root,:root[data-theme=light]{--bg:#00ffff}
+#main button:not(.g4 button):not(.stats button),#main .card button.p{background:#ccffff;border:1px solid #4d9999;color:#000033;box-shadow:0 4px 0 #4d9999}
+#main button.on:not(.g4 button){background:#ccffff;color:#000033;border:3px solid #0000ff}
+.g4 span{background:linear-gradient(160deg,#eeffff 0%,#ccffff 50%,#a6ecec 100%);border-color:#eeffff;
+box-shadow:inset 0 3px 3px #fff,inset 0 -4px 6px rgba(0,80,80,.2),0 6px 0 #4d9999,0 11px 12px rgba(0,0,80,.3)}
+.g4 button:active span{box-shadow:inset 0 3px 3px #fff,0 1px 0 #4d9999,0 3px 5px rgba(0,0,80,.3)}
+</style>`);
+
+/* ---------- Dark text on the yellow areas ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.card{--ink:#000033;--mut:#26264d;--pri:#0000ff}
+.card,nav,input,select,nav button:not(.p):not(.on),.stats button:nth-child(2){color:#000033}
+.stats button:nth-child(2){color:#000033!important}
+input,select{color-scheme:light}input::placeholder{color:#26264d}
+</style>`);
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+header{padding-top:calc(18px + env(safe-area-inset-top))}#tools{top:calc(16px + env(safe-area-inset-top))!important}
+nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.app{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+input,select{font-size:16px}
+</style>`);
+
+render();
+</script>
+</body>
+</html>
